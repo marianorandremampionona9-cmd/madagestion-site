@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MadaGestion : GEREZ MIEUX, GAGNEZ PLUS</title>
+<title>MadaGestion : gérez mieux, gagnez plus</title>
 <meta name="description" content="MadaGestion : facturation, stocks et comptabilité aux normes du PCG 2005 pour les entreprises de Madagascar. Version Windows et application Android.">
 <meta name="theme-color" content="#0a1f3d">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -60,6 +60,7 @@ h1 span{color:#5eead4}
 .btn.outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .btn.outline:hover{background:rgba(255,255,255,.1)}
 .btn[aria-disabled=true]{opacity:.6;pointer-events:none}
+[hidden]{display:none!important}
 .hero-note{color:#9fb6d3;font-size:.9rem;margin:8px 0 0}
 .phones{position:relative;display:flex;justify-content:center;gap:16px;align-items:flex-start;margin-top:8px}
 .phone{width:min(46%,230px);border-radius:26px;border:6px solid #060e1b;background:#060e1b;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
@@ -195,8 +196,15 @@ footer a{color:#e6f0fb}
         <p class="s" id="play-sub">Facturation, règlements et suivi depuis votre téléphone.</p>
         <div class="row">
           <a class="btn primary" id="play-btn" href="#" rel="noopener">Ouvrir Google Play</a>
+          <a class="btn ghost" id="apk-btn" href="#" rel="noopener" hidden>Télécharger l'APK</a>
         </div>
         <p class="meta" id="play-meta"></p>
+        <p class="meta" id="apk-meta" hidden></p>
+        <ol class="steps" id="apk-steps" hidden>
+          <li>Téléchargez le fichier APK sur votre téléphone et ouvrez-le.</li>
+          <li>Si Android le demande, autorisez l'installation depuis ce navigateur.</li>
+          <li>L'APK est indépendant de Google Play : si vous installez plus tard la version Google Play, désinstallez d'abord celle-ci.</li>
+        </ol>
       </div>
     </div>
   </div>
@@ -236,9 +244,10 @@ footer a{color:#e6f0fb}
 <script>
 /* ===== À MODIFIER ===== */
 var OWNER = "marianorandremampionona9-cmd";
-var PC_REPO = "madagestion-site";
+var PC_REPO = "madagestion";
+var ANDROID_REPO = "madagestion";    // dépôt public des APK (laissez vide pour masquer le bouton APK)
 var PLAY_URL = "https://play.google.com/store/apps/details?id=mg.madagestion";
-var PLAY_LIVE = false;          // passez à true quand l'application est publiée en production
+var PLAY_LIVE = false;          // valeur de secours : le réglage principal est dans update.json
 var CONTACT_EMAIL = "";         // ex. "contact@exemple.com" (laissez vide pour masquer)
 var CONTACT_WHATSAPP = "";      // ex. "261340000000" (chiffres uniquement, laissez vide pour masquer)
 var PRIVACY_URL = "";           // adresse de la politique de confidentialité (laissez vide pour masquer)
@@ -262,10 +271,36 @@ function frDate(iso){ try { return new Date(iso).toLocaleDateString("fr-FR",{day
   });
 })();
 
+/* ---- Recherche d'un fichier dans les Releases ----
+   Parcourt les versions publiées, de la plus récente à la plus ancienne, et prend la première
+   qui contient un fichier voulu. Une Release peut donc contenir le PC et l'APK ensemble,
+   ou bien chacun dans sa propre Release. */
+function findAsset(repo, pick, done, fail){
+  fetch("https://api.github.com/repos/" + OWNER + "/" + repo + "/releases?per_page=20", {headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(list){
+      for (var i = 0; i < list.length; i++) {
+        var rel = list[i];
+        if (rel.draft || rel.prerelease) continue;
+        var a = pick(rel.assets || []);
+        if (a) { done(rel, a); return; }
+      }
+      fail();
+    })
+    .catch(fail);
+}
+function versionOf(asset, rel){
+  var m = /(\d+\.\d+\.\d+)/.exec(asset.name) || /(\d+\.\d+\.\d+)/.exec(rel.tag_name || "");
+  return m ? m[1] : (rel.tag_name || "");
+}
+function infoLine(asset, rel, label){
+  return label + " " + versionOf(asset, rel) + " · " + human(asset.size) + (rel.published_at ? " · publiée le " + frDate(rel.published_at) : "");
+}
+
 /* ---- Android ---- */
-(function(){
-  var btn = el("play-btn"), meta = el("play-meta");
-  if (PLAY_LIVE) {
+function setupAndroid(live){
+  var btn = el("play-btn"), meta = el("play-meta"), apk = el("apk-btn");
+  if (live) {
     el("play-sub").textContent = "Disponible sur Google Play. Facturation, règlements et suivi depuis votre téléphone.";
     btn.href = PLAY_URL;
     var isAndroid = /Android/i.test(navigator.userAgent);
@@ -280,31 +315,52 @@ function frDate(iso){ try { return new Date(iso).toLocaleDateString("fr-FR",{day
     btn.textContent = "Bientôt sur Google Play";
     btn.setAttribute("aria-disabled","true");
     btn.removeAttribute("href");
-    meta.textContent = "L'application est en phase de test avant sa publication.";
+    meta.textContent = "En attendant la publication, vous pouvez installer l'APK ci-dessous.";
+    apk.className = "btn primary";
   }
+  if (!ANDROID_REPO) return;
+  apk.hidden = false; el("apk-steps").hidden = false;
+  apk.href = "https://github.com/" + OWNER + "/" + ANDROID_REPO + "/releases";
+  findAsset(ANDROID_REPO, function(assets){
+    var apks = assets.filter(function(a){ return /\.apk$/i.test(a.name) && !/debug/i.test(a.name); });
+    return apks.filter(function(a){ return /release/i.test(a.name); })[0] || apks[0];
+  }, function(rel, a){
+    apk.href = a.browser_download_url;
+    var m = el("apk-meta"); m.hidden = false; m.textContent = infoLine(a, rel, "APK version");
+  }, function(){});
+}
+/* Le fichier update.json (voir plus bas) prime sur PLAY_LIVE : un seul réglage à changer pour le site et pour l'application. */
+(function(){
+  var done = false;
+  function go(live){ if (done) return; done = true; setupAndroid(live); }
+  var timer = setTimeout(function(){ go(PLAY_LIVE); }, 3000);
+  fetch("update.json", {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(j){ clearTimeout(timer); go(j.playLive === true); })
+    .catch(function(){ clearTimeout(timer); go(PLAY_LIVE); });
 })();
 
 /* ---- Windows ---- */
 (function(){
   var main = el("pc-main"), meta = el("pc-meta"), box = el("pc-buttons");
-  function fallback(msg){ main.href = RELEASES + "/latest"; meta.textContent = msg; }
-  fetch("https://api.github.com/repos/" + OWNER + "/" + PC_REPO + "/releases/latest", {headers:{Accept:"application/vnd.github+json"}})
-    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(rel){
-      var assets = (rel.assets||[]).filter(function(a){ return /\.(exe|msi)$/i.test(a.name); });
-      if (!assets.length) { fallback("Version " + (rel.tag_name||"") + " : voir la page des versions."); return; }
-      var exe = assets.filter(function(a){ return /\.exe$/i.test(a.name); })[0] || assets[0];
-      var msi = assets.filter(function(a){ return /\.msi$/i.test(a.name); })[0];
-      main.href = exe.browser_download_url;
-      if (msi) {
-        var a2 = document.createElement("a");
-        a2.className = "btn ghost"; a2.href = msi.browser_download_url; a2.rel = "noopener";
-        a2.textContent = "Version .msi";
-        box.appendChild(a2);
-      }
-      meta.textContent = "Version " + (rel.tag_name||"").replace(/^desktop-v|^v/,"") + " · " + human(exe.size) + (rel.published_at ? " · publiée le " + frDate(rel.published_at) : "");
-    })
-    .catch(function(){ fallback("Cliquez pour ouvrir la page des téléchargements."); });
+  main.href = "https://github.com/" + OWNER + "/" + PC_REPO + "/releases";
+  findAsset(PC_REPO, function(assets){
+    var f = assets.filter(function(a){ return /\.(exe|msi)$/i.test(a.name); });
+    return f.length ? f : null;
+  }, function(rel, files){
+    var exe = files.filter(function(a){ return /\.exe$/i.test(a.name); })[0] || files[0];
+    var msi = files.filter(function(a){ return /\.msi$/i.test(a.name); })[0];
+    main.href = exe.browser_download_url;
+    if (msi) {
+      var a2 = document.createElement("a");
+      a2.className = "btn ghost"; a2.href = msi.browser_download_url; a2.rel = "noopener";
+      a2.textContent = "Version .msi";
+      box.appendChild(a2);
+    }
+    meta.textContent = infoLine(exe, rel, "Version");
+  }, function(){
+    meta.textContent = "Cliquez pour ouvrir la page des téléchargements.";
+  });
 })();
 
 /* ---- Pied de page ---- */
