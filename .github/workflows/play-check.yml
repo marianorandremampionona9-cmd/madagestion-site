@@ -1,0 +1,58 @@
+name: Surveiller la publication sur Google Play
+
+# Vérifie toutes les 6 heures si la fiche Google Play de MadaGestion est publique.
+# Dès qu'elle l'est, update.json passe à "playLive": true : le site et l'APK renvoient alors vers Google Play.
+# Le changement ne se fait que dans ce sens : une vérification qui échoue ne remet jamais "false".
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:        # permet aussi de lancer la vérification à la main (onglet Actions)
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: mg.madagestion
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fiche Google Play publique ?
+        id: play
+        run: |
+          if grep -Eq '"playLive"[[:space:]]*:[[:space:]]*true' update.json; then
+            echo "Déjà à true, rien à faire."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          URL="${PLAY_PAGE:-https://play.google.com/store/apps/details?id=${PACKAGE}&hl=fr&gl=MG}"
+          code=$(curl -sSL -o page.html -w '%{http_code}' --max-time 30 \
+            -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' \
+            "$URL" || echo 000)
+          echo "Réponse de Google Play : $code"
+          # La fiche d'une application non publiée répond 404. Une fiche publiée répond 200 et cite le nom du paquet.
+          if [ "$code" = "200" ] && grep -q "${PACKAGE}" page.html && grep -qi "MadaGestion" page.html; then
+            printf '{\n  "playLive": true\n}\n' > update.json
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pas encore publiée."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Enregistrer update.json
+        if: steps.play.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git commit -m "Google Play : application publiée (playLive = true)"
+          git push
+
+      - name: Relancer la publication du site
+        if: steps.play.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "/repos/${{ github.repository }}/pages/builds" || true
