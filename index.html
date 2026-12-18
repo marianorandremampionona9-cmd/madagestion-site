@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MadaGestion : gérez mieux, gagnez plus</title>
+<meta name="description" content="MadaGestion : facturation, stocks et comptabilité aux normes du PCG 2005 pour les entreprises de Madagascar. Version Windows et application Android.">
+<meta name="theme-color" content="#0a1f3d">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+:root{
+  --bg:#f4f7fa; --surface:#ffffff; --surface-2:#eaf1f6; --text:#0d2038; --muted:#51607a; --line:#dbe3ec;
+  --navy:#0a1f3d; --navy-2:#12315c; --teal:#0f8f83; --teal-bright:#14b8a6; --on-teal:#ffffff;
+  --shadow:0 1px 2px rgba(10,31,61,.06),0 8px 24px rgba(10,31,61,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#07111f; --surface:#0f1d31; --surface-2:#13243c; --text:#e8eef7; --muted:#9db0c9; --line:#1f3452;
+  --teal:#2dd4bf; --on-teal:#04201c; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#07111f; --surface:#0f1d31; --surface-2:#13243c; --text:#e8eef7; --muted:#9db0c9; --line:#1f3452;
+    --teal:#2dd4bf; --on-teal:#04201c; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal-bright);outline-offset:3px;border-radius:6px}
+
+/* En-tête */
+.top{background:var(--navy);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:1.15rem}
+.brand img{width:36px;height:36px;border-radius:9px}
+.nav-r{display:flex;align-items:center;gap:6px}
+.nav a.link{color:#cfe0f5;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:.95rem}
+.nav a.link:hover{background:rgba(255,255,255,.08);color:#fff}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:10px;width:40px;height:40px;cursor:pointer;display:grid;place-items:center}
+.tbtn:hover{background:rgba(255,255,255,.1)}
+.tbtn svg{width:20px;height:20px}
+@media(max-width:560px){.nav a.link{display:none}}
+
+/* Hero */
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:36px 0 0;overflow:hidden}
+.hero-in{display:grid;gap:32px;grid-template-columns:1fr;align-items:center}
+@media(min-width:860px){.hero-in{grid-template-columns:1.1fr .9fr;gap:40px}}
+.eyebrow{display:inline-block;color:#7ee7d9;font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
+h1 span{color:#5eead4}
+.lead{font-size:1.12rem;color:#c3d4ea;max-width:52ch;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;padding:13px 20px;border-radius:12px;border:1px solid transparent;font-size:1rem;cursor:pointer;line-height:1.2}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.primary{background:var(--teal-bright);color:#04201c}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.btn.outline:hover{background:rgba(255,255,255,.1)}
+.btn[aria-disabled=true]{opacity:.6;pointer-events:none}
+.hero-note{color:#9fb6d3;font-size:.9rem;margin:8px 0 0}
+.phones{position:relative;display:flex;justify-content:center;gap:16px;align-items:flex-start;margin-top:8px}
+.phone{width:min(46%,230px);border-radius:26px;border:6px solid #060e1b;background:#060e1b;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+.phone img{width:100%;height:auto}
+.phone.two{margin-top:38px}
+.hero .phones{max-height:430px}
+@media(min-width:860px){.hero .phones{max-height:520px}}
+
+/* Sections */
+section{padding:56px 0}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.feat{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:600px){.feat{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.feat{grid-template-columns:repeat(3,1fr)}}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.f .ic{width:42px;height:42px;border-radius:11px;background:var(--surface-2);color:var(--teal);display:grid;place-items:center;margin-bottom:12px}
+.f .ic svg{width:22px;height:22px}
+.f h3{margin:0 0 4px;font-size:1.05rem}
+.f p{margin:0;color:var(--muted);font-size:.96rem}
+
+.alt{background:var(--surface-2)}
+.dl{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:760px){.dl{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.tag{display:inline-block;background:var(--surface-2);color:var(--teal);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px;letter-spacing:.03em}
+.card h3{margin:0 0 4px;font-size:1.3rem}
+.card .s{color:var(--muted);margin:0 0 18px}
+.card .btn.primary{background:var(--teal);color:var(--on-teal)}
+.card .btn.ghost{background:transparent;color:var(--teal);border-color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.meta{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+.steps{margin:18px 0 0;padding-left:20px;color:var(--muted);font-size:.95rem}
+.steps li{margin:4px 0}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--teal)}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--muted)}
+
+footer{background:var(--navy);color:#b9cbe3;padding:32px 0 40px;font-size:.92rem}
+footer a{color:#e6f0fb}
+.fl{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.fb{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700}
+.fb img{width:30px;height:30px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#"><img src="assets/logo.png" alt="" width="36" height="36"><span>MadaGestion</span></a>
+    <div class="nav-r">
+      <a class="link" href="#fonctions">Fonctions</a>
+      <a class="link" href="#telecharger">Télécharger</a>
+      <a class="link" href="#faq">Questions</a>
+      <button class="tbtn" id="theme" type="button" aria-label="Changer de thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">Gestion et comptabilité · Madagascar</span>
+      <h1>Gérez mieux, <span>gagnez plus.</span></h1>
+      <p class="lead">Facturation, stocks, trésorerie et comptabilité aux normes du Plan Comptable Général 2005, dans un seul outil. Il fonctionne sans connexion Internet.</p>
+      <div class="cta">
+        <a class="btn primary" href="#telecharger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+          Télécharger
+        </a>
+        <a class="btn outline" href="#fonctions">Voir les fonctions</a>
+      </div>
+      <p class="hero-note">Essai gratuit de 30 jours sur Windows. Application Android financée par la publicité.</p>
+    </div>
+    <div class="phones" aria-label="Aperçu de l'application Android">
+      <div class="phone"><img src="assets/shot-accueil.jpg" alt="Tableau de bord MadaGestion : chiffre d'affaires, créances, dettes, trésorerie et stock" width="600" height="1294"></div>
+      <div class="phone two"><img src="assets/shot-controles.jpg" alt="Écran de contrôles comptables : balance équilibrée, numérotation sans trou, aucun doublon" width="600" height="1294" loading="lazy"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="fonctions">
+  <div class="wrap">
+    <h2>Tout ce qu'il faut pour tenir votre entreprise</h2>
+    <p class="sub">Saisissez vos ventes et vos achats : les écritures comptables se font pour vous.</p>
+    <div class="feat">
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2zM9.5 8h5M9.5 12h5"/></svg></div>
+        <h3>Factures et règlements</h3><p>Ventes, achats, avoirs et suivi des règlements clients et fournisseurs.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/></svg></div>
+        <h3>Comptabilité PCG 2005</h3><p>Journal, grand livre, balance, bilan et compte de résultat, avec export Excel.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4"/></svg></div>
+        <h3>Stocks</h3><p>Articles, mouvements et valorisation au coût unitaire moyen pondéré (CUMP).</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h14V9H5a2 2 0 0 1-2-2zM16 14h2"/></svg></div>
+        <h3>Trésorerie</h3><p>Caisse, banque et Mobile Money suivis au même endroit.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg></div>
+        <h3>Contrôles automatiques</h3><p>Équilibre de la balance, numérotation sans trou, doublons, situation de TVA.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg></div>
+        <h3>Clôture d'exercice</h3><p>Inventaire, régularisations et ouverture du nouvel exercice guidés.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="telecharger" class="alt">
+  <div class="wrap">
+    <h2>Téléchargez MadaGestion</h2>
+    <p class="sub">Choisissez la version qui correspond à votre appareil.</p>
+    <div class="dl">
+      <div class="card">
+        <span class="tag">WINDOWS</span>
+        <h3>Version PC</h3>
+        <p class="s">Windows 10 ou 11, 64 bits. Essai gratuit de 30 jours, puis clé de licence.</p>
+        <div class="row" id="pc-buttons">
+          <a class="btn primary" id="pc-main" href="#" rel="noopener">Télécharger pour Windows</a>
+        </div>
+        <p class="meta" id="pc-meta">Recherche de la dernière version…</p>
+        <ol class="steps">
+          <li>Téléchargez le fichier et lancez-le.</li>
+          <li>Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires » puis « Exécuter quand même ».</li>
+          <li>Ouvrez MadaGestion : l'essai démarre tout seul.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <span class="tag">ANDROID</span>
+        <h3>Application Android</h3>
+        <p class="s" id="play-sub">Facturation, règlements et suivi depuis votre téléphone.</p>
+        <div class="row">
+          <a class="btn primary" id="play-btn" href="#" rel="noopener">Ouvrir Google Play</a>
+        </div>
+        <p class="meta" id="play-meta"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions fréquentes</h2>
+    <p class="sub">Les réponses aux questions que l'on nous pose le plus souvent.</p>
+    <details>
+      <summary>Comment obtenir une clé de licence ?</summary>
+      <p>Dans MadaGestion, ouvrez Paramètres puis Licence. Vous y trouverez le NIF de votre entreprise et le code de votre ordinateur, à nous communiquer. Vous recevez une clé que vous collez dans la même page avant de cliquer sur « Activer ». Les formules sont mensuelle, semestrielle, annuelle ou à vie.</p>
+    </details>
+    <details>
+      <summary>Que se passe-t-il à la fin de l'essai gratuit ?</summary>
+      <p>Sans clé, le logiciel reste en lecture seule : vos données restent visibles, exportables et sauvegardables, mais on ne peut plus saisir de nouvelles opérations.</p>
+    </details>
+    <details>
+      <summary>Mes données sont-elles envoyées sur Internet ?</summary>
+      <p>Non. La version PC enregistre vos données sur votre ordinateur, et la vérification de la licence se fait sans connexion.</p>
+    </details>
+    <details>
+      <summary>La comptabilité est-elle conforme à Madagascar ?</summary>
+      <p>MadaGestion s'appuie sur le Plan Comptable Général 2005, avec les comptes, journaux et états usuels. Faites valider vos déclarations officielles par votre comptable.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap fl">
+    <div class="fb"><img src="assets/logo.png" alt="" width="30" height="30"> MadaGestion</div>
+    <div><span id="contact"></span><span id="privacy"></span></div>
+  </div>
+</footer>
+
+<script>
+/* ===== À MODIFIER ===== */
+var OWNER = "marianorandremampionona9-cmd";
+var PC_REPO = "GGPC";
+var PLAY_URL = "https://play.google.com/store/apps/details?id=mg.madagestion";
+var PLAY_LIVE = false;          // passez à true quand l'application est publiée en production
+var CONTACT_EMAIL = "";         // ex. "contact@exemple.com" (laissez vide pour masquer)
+var CONTACT_WHATSAPP = "";      // ex. "261340000000" (chiffres uniquement, laissez vide pour masquer)
+var PRIVACY_URL = "";           // adresse de la politique de confidentialité (laissez vide pour masquer)
+/* ====================== */
+
+var RELEASES = "https://github.com/" + OWNER + "/" + PC_REPO + "/releases";
+function el(id){ return document.getElementById(id); }
+function human(n){ return n > 1048576 ? (n/1048576).toFixed(0) + " Mo" : Math.round(n/1024) + " Ko"; }
+function frDate(iso){ try { return new Date(iso).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}); } catch(e){ return ""; } }
+
+/* ---- Thème clair / sombre ---- */
+(function(){
+  var root = document.documentElement, key = "mg-theme";
+  try { var saved = localStorage.getItem(key); if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved); } catch(e){}
+  el("theme").addEventListener("click", function(){
+    var current = root.getAttribute("data-theme") ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem(key, next); } catch(e){}
+  });
+})();
+
+/* ---- Android ---- */
+(function(){
+  var btn = el("play-btn"), meta = el("play-meta");
+  if (PLAY_LIVE) {
+    el("play-sub").textContent = "Disponible sur Google Play. Facturation, règlements et suivi depuis votre téléphone.";
+    btn.href = PLAY_URL;
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var stay = /[?&]stay\b/.test(location.search);
+    if (isAndroid && !stay) {
+      meta.textContent = "Redirection vers Google Play…";
+      setTimeout(function(){ location.replace(PLAY_URL); }, 1200);
+    } else {
+      meta.textContent = "Application gratuite, financée par la publicité.";
+    }
+  } else {
+    btn.textContent = "Bientôt sur Google Play";
+    btn.setAttribute("aria-disabled","true");
+    btn.removeAttribute("href");
+    meta.textContent = "L'application est en phase de test avant sa publication.";
+  }
+})();
+
+/* ---- Windows ---- */
+(function(){
+  var main = el("pc-main"), meta = el("pc-meta"), box = el("pc-buttons");
+  function fallback(msg){ main.href = RELEASES + "/latest"; meta.textContent = msg; }
+  fetch("https://api.github.com/repos/" + OWNER + "/" + PC_REPO + "/releases/latest", {headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(rel){
+      var assets = (rel.assets||[]).filter(function(a){ return /\.(exe|msi)$/i.test(a.name); });
+      if (!assets.length) { fallback("Version " + (rel.tag_name||"") + " : voir la page des versions."); return; }
+      var exe = assets.filter(function(a){ return /\.exe$/i.test(a.name); })[0] || assets[0];
+      var msi = assets.filter(function(a){ return /\.msi$/i.test(a.name); })[0];
+      main.href = exe.browser_download_url;
+      if (msi) {
+        var a2 = document.createElement("a");
+        a2.className = "btn ghost"; a2.href = msi.browser_download_url; a2.rel = "noopener";
+        a2.textContent = "Version .msi";
+        box.appendChild(a2);
+      }
+      meta.textContent = "Version " + (rel.tag_name||"").replace(/^desktop-v|^v/,"") + " · " + human(exe.size) + (rel.published_at ? " · publiée le " + frDate(rel.published_at) : "");
+    })
+    .catch(function(){ fallback("Cliquez pour ouvrir la page des téléchargements."); });
+})();
+
+/* ---- Pied de page ---- */
+(function(){
+  var parts = [];
+  if (CONTACT_EMAIL) parts.push('<a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>');
+  if (CONTACT_WHATSAPP) parts.push('<a href="https://wa.me/' + CONTACT_WHATSAPP + '" rel="noopener">WhatsApp</a>');
+  var c = parts.length ? "Contact : " + parts.join(" · ") : "";
+  var p = PRIVACY_URL ? '<a href="' + PRIVACY_URL + '">Politique de confidentialité</a>' : "";
+  el("contact").innerHTML = c + (c && p ? " · " : "") + p;
+})();
+</script>
+</body>
+</html>
