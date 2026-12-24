@@ -110,7 +110,7 @@ footer a{color:#e6f0fb}
 .fb img{width:30px;height:30px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-  <link rel="stylesheet" href="features.css">
+<link rel="stylesheet" href="features.css">
 </head>
 <body>
 
@@ -133,7 +133,7 @@ footer a{color:#e6f0fb}
     <div>
       <span class="eyebrow">Gestion et comptabilité · Madagascar</span>
       <h1>Gérez mieux, <span>gagnez plus.</span></h1>
-      <p class="lead">Facturation, stocks, trésorerie et comptabilité aux normes du Plan Comptable Général 2005, dans un seul outil. Il fonctionne sans connexion Internet.</p>
+      <p class="lead">Facturation, stocks, trésorerie, production, prestations de services et comptabilité aux normes du Plan Comptable Général 2005, dans un seul outil. Il fonctionne sans connexion Internet.</p>
       <div class="cta">
         <a class="btn primary" href="#telecharger">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
@@ -168,6 +168,10 @@ footer a{color:#e6f0fb}
         <h3>Contrôles automatiques</h3><p>Équilibre de la balance, numérotation sans trou, doublons, situation de TVA.</p></div>
       <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg></div>
         <h3>Clôture d'exercice</h3><p>Inventaire, régularisations et ouverture du nouvel exercice guidés.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16zM7 17h2M12 17h2M17 17h2"/></svg></div>
+        <h3>Production</h3><p>Fabriquez à partir de matières premières : coût de revient et coût unitaire calculés pour vous.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+        <h3>Prestations de services</h3><p>Catalogue de prestations, frais rattachés et marge par prestation.</p></div>
     </div>
   </div>
 </section>
@@ -228,6 +232,14 @@ footer a{color:#e6f0fb}
       <p>Non. La version PC enregistre vos données sur votre ordinateur, et la vérification de la licence se fait sans connexion.</p>
     </details>
     <details>
+      <summary>Puis-je gérer une activité de production ou de services ?</summary>
+      <p>Oui. Dans Paramètres, section Activités, activez « Production » et/ou « Prestations de services ». Ces activités s'ajoutent au commerce sans le modifier : si vous ne les activez pas, vous ne verrez aucune différence. Elles existent sur Windows et sur Android.</p>
+    </details>
+    <details>
+      <summary>Comment le coût de production est-il calculé ?</summary>
+      <p>Dans un ordre de fabrication, vous choisissez les matières premières prises en stock (valorisées au coût moyen pondéré) et vous ajoutez les autres charges : main-d'œuvre, énergie, frais généraux. Vous saisissez la quantité produite : le coût total divisé par cette quantité donne le coût de production unitaire. L'analyse par nature de charge et par produit est automatique.</p>
+    </details>
+    <details>
       <summary>La comptabilité est-elle conforme à Madagascar ?</summary>
       <p>MadaGestion s'appuie sur le Plan Comptable Général 2005, avec les comptes, journaux et états usuels. Faites valider vos déclarations officielles par votre comptable.</p>
     </details>
@@ -245,13 +257,13 @@ footer a{color:#e6f0fb}
 <script>
 /* ===== À MODIFIER ===== */
 var OWNER = "marianorandremampionona9-cmd";
-var PC_REPO = "madagestion-site";
-var ANDROID_REPO = "madagestion-site";    // dépôt public des APK (laissez vide pour masquer le bouton APK)
+var PC_REPO = "madagestion";
+var ANDROID_REPO = "madagestion";    // dépôt public des APK (laissez vide pour masquer le bouton APK)
 var PLAY_URL = "https://play.google.com/store/apps/details?id=mg.madagestion";
 var PLAY_LIVE = false;          // valeur de secours : le réglage principal est dans update.json
-var CONTACT_EMAIL = "kount.inmdg@gmail.com";         // ex. "contact@exemple.com" (laissez vide pour masquer)
-var CONTACT_WHATSAPP = "261342314752";      // ex. "261340000000" (chiffres uniquement, laissez vide pour masquer)
-var PRIVACY_URL = "https://marianorandremampionona9-cmd.github.io/madagestion-confidentialite/";           // adresse de la politique de confidentialité (laissez vide pour masquer)
+var CONTACT_EMAIL = "";         // ex. "contact@exemple.com" (laissez vide pour masquer)
+var CONTACT_WHATSAPP = "";      // ex. "261340000000" (chiffres uniquement, laissez vide pour masquer)
+var PRIVACY_URL = "";           // adresse de la politique de confidentialité (laissez vide pour masquer)
 /* ====================== */
 
 var RELEASES = "https://github.com/" + OWNER + "/" + PC_REPO + "/releases";
@@ -374,6 +386,6 @@ function setupAndroid(live){
   el("contact").innerHTML = c + (c && p ? " · " : "") + p;
 })();
 </script>
-  <script src="features.js" defer></script>
+<script src="features.js" defer></script>
 </body>
 </html>

@@ -84,6 +84,34 @@
         { t: "Le nouvel exercice s'ouvre", d: "Les soldes du bilan sont reportés : vous pouvez continuer sans interruption.",
           v: [{row:"Soldes du bilan", val:"Reportés"}, {row:"Nouvelle période", val:"Créée"}, {ok:"Prêt pour le nouvel exercice"}] }
       ]
+    },
+    "Production": {
+      title: "Fabriquer et connaître son coût de revient", bar: ["Production", "Ordre de fabrication"],
+      steps: [
+        { t: "Activez la Production", d: "Dans Paramètres, section Activités : un interrupteur. Le commerce reste exactement comme avant.",
+          v: [{row:"Activité Production", val:"Activée", hl:true}, {ok:"Volet Production disponible"}] },
+        { t: "Choisissez vos matières", d: "Tapez le nom de la matière : elle sort du stock au coût moyen pondéré, le montant se calcule seul.",
+          v: [{search:"far", found:"FARINE"}, {row:"Farine · 100 kg × 2 000", val:"200 000"}, {row:"Sucre · 40 kg × 3 000", val:"120 000"}] },
+        { t: "Ajoutez les autres charges", d: "Main-d'œuvre, énergie, frais généraux : saisissez un montant pour chaque ligne.",
+          v: [{row:"Main-d'œuvre", val:"150 000"}, {row:"Électricité", val:"30 000"}, {row:"Coût total de production", val:"500 000 Ar", sum:true}] },
+        { t: "Tapez la quantité produite", d: "Le coût de production unitaire se déduit tout seul : coût total divisé par la quantité.",
+          v: [{row:"Quantité produite", val:"400 pains"}, {row:"Coût unitaire", val:"1 250 Ar", hl:true}, {btn:"Valider l'ordre"}, {ok:"Stock et écriture mis à jour"}] },
+        { t: "L'analyse se fait automatiquement", d: "Coût par nature de charge, par produit, marge : rien à ressaisir.",
+          v: [{stats:[["Matières","64 %"],["Main-d'œuvre","30 %"],["Énergie","6 %"]]}, {ok:"Concordance avec la comptabilité"}] }
+      ]
+    },
+    "Prestations de services": {
+      title: "Vendre des prestations et mesurer la marge", bar: ["Prestations", "Catalogue"],
+      steps: [
+        { t: "Créez votre catalogue", d: "Une prestation est un article sans stock : nom, unité (forfait, heure) et prix.",
+          v: [{row:"Prestation", val:"Installation"}, {row:"Unité", val:"forfait"}, {row:"Prix", val:"150 000 Ar"}] },
+        { t: "Facturez comme d'habitude", d: "La facture de vente se fait normalement ; la vente est classée en prestations de services.",
+          v: [{search:"ins", found:"Installation"}, {row:"Installation · 2 × 150 000", val:"300 000"}, {btn:"Valider la facture"}] },
+        { t: "Rattachez vos frais", d: "Déplacement, sous-traitance, fournitures : rattachez un frais à la prestation, depuis une facture d'achat ou en saisie libre.",
+          v: [{row:"Déplacement", val:"40 000"}, {row:"Sous-traitance", val:"60 000"}, {row:"Total des frais", val:"100 000 Ar", sum:true}] },
+        { t: "Lisez la marge de chaque prestation", d: "Ventes nettes moins frais : la marge et son pourcentage, par année.",
+          v: [{stats:[["Ventes","300 000"],["Frais","100 000"],["Marge","67 %"]]}, {ok:"Marge calculée sans saisie supplémentaire"}] }
+      ]
     }
   };
   var STEP_MS = 5500;   // durée d'une étape en lecture automatique
